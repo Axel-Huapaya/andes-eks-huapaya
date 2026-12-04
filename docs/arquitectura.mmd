@@ -1,0 +1,25 @@
+flowchart TB
+  user([Usuario]) --> alb
+  dev([git push a main]) --> gha[GitHub Actions]
+  gha -- OIDC --> ecr[(Amazon ECR)]
+  gha -- actualiza Deployment --> api
+  subgraph vpc[VPC 10.0.0.0/16 - 2 zonas de disponibilidad]
+    subgraph pub[Subredes publicas]
+      alb[ALB: / y /api]
+      nat[NAT Gateway unico]
+    end
+    subgraph priv[Subredes privadas - node group 2 x c7i-flex.large]
+      subgraph ns[namespace andes-prod]
+        fe[frontend Nginx x2]
+        api[api FastAPI x2 a 6, con HPA]
+        db[(db PostgreSQL StatefulSet)]
+      end
+    end
+  end
+  alb -- / --> fe
+  alb -- /api --> api
+  api --> db
+  db --> ebs[(EBS gp3 5 Gi)]
+  priv -. salida a Internet .-> nat
+  ecr -. imagenes .-> priv
+  priv -. logs y metricas .-> cw[CloudWatch]

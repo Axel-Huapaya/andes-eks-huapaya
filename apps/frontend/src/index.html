@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Andes Market</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 16px; }
+    form { display: flex; gap: 8px; flex-wrap: wrap; }
+    input, button { padding: 8px; font: inherit; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    td, th { border-bottom: 1px solid #ddd; padding: 8px; text-align: left; }
+  </style>
+</head>
+<body>
+  <h1>Andes Market</h1>
+  <p id="status">Cargando...</p>
+  <form id="form">
+    <input id="name" placeholder="Producto" maxlength="100" required>
+    <input id="price" type="number" step="0.01" min="0" placeholder="Precio (S/)" required>
+    <button>Agregar</button>
+  </form>
+  <table><thead><tr><th>ID</th><th>Producto</th><th>Precio (S/)</th></tr></thead><tbody id="rows"></tbody></table>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    async function load() {
+      try {
+        const res = await fetch('/api/products');
+        if (!res.ok) throw new Error(res.status);
+        const data = await res.json();
+        $('status').textContent = 'API ' + data.version;
+        $('rows').replaceChildren(...data.items.map((p) => {
+          const tr = document.createElement('tr');
+          for (const value of [p.id, p.name, p.price.toFixed(2)]) tr.insertCell().textContent = value;
+          return tr;
+        }));
+      } catch (e) {
+        $('status').textContent = 'No se pudo conectar con la API (' + e.message + ')';
+      }
+    }
+    $('form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const res = await fetch('/api/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: $('name').value, price: Number($('price').value) }),
+      });
+      if (res.ok) { event.target.reset(); load(); }
+      else $('status').textContent = 'Error al guardar (' + res.status + ')';
+    });
+    load();
+  </script>
+</body>
+</html>

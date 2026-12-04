@@ -1,0 +1,51 @@
+name: deploy-api
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write # token OIDC para AWS
+  contents: read
+
+concurrency: deploy-api
+
+env:
+  AWS_REGION: us-east-1
+  CLUSTER: andes-eks-huapaya
+  NAMESPACE: andes-prod
+
+jobs:
+  deploy:
+    # Se activa al crear la variable AWS_ROLE_ARN en el repositorio
+    if: vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Construir y publicar la imagen
+        run: |
+          TAG="sha-${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          IMAGE="${{ steps.ecr.outputs.registry }}/andes-api:$TAG"
+          docker build --provenance=false --build-arg APP_VERSION="$TAG" -t "$IMAGE" apps/api
+          docker push "$IMAGE"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      - name: Desplegar en EKS
+        run: |
+          aws eks update-kubeconfig --name "$CLUSTER" --region "$AWS_REGION"
+          kubectl -n "$NAMESPACE" set image deployment/api api="$IMAGE"
+          kubectl -n "$NAMESPACE" annotate deployment/api kubernetes.io/change-cause="pipeline ${GITHUB_SHA::7}" --overwrite
+          if ! kubectl -n "$NAMESPACE" rollout status deployment/api --timeout=300s; then
+            kubectl -n "$NAMESPACE" rollout undo deployment/api
+            exit 1
+          fi

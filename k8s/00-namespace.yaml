@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: andes-prod
+  labels:
+    # El pod no cuenta como listo hasta que el ALB lo marca healthy (evita cortes)
+    elbv2.k8s.aws/pod-readiness-gate-inject: enabled

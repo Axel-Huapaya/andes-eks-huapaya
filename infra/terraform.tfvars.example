@@ -1,0 +1,5 @@
+budget_email    = "tu-correo@ejemplo.com"
+github_owner    = "Axel-Huapaya"
+github_owner_id = "000000000" # curl -s https://api.github.com/users/Axel-Huapaya  -> "id"
+github_repo     = "andes-eks-huapaya"
+github_repo_id  = "000000000" # curl -s https://api.github.com/repos/Axel-Huapaya/andes-eks-huapaya -> primer "id"
