@@ -1,0 +1,17 @@
+$ aws eks list-clusters --region us-east-2
+{
+    "clusters": []
+}
+
+$ aws elbv2 describe-load-balancers --region us-east-2 --query LoadBalancers[].LoadBalancerName
+[]
+
+$ aws ec2 describe-nat-gateways --region us-east-2 --filter Name=state,Values=pending,available --query NatGateways[].NatGatewayId
+[]
+
+$ aws ec2 describe-volumes --region us-east-2 --query Volumes[].VolumeId
+[]
+
+$ aws ec2 describe-addresses --region us-east-2 --query Addresses[].PublicIp
+[]
+
