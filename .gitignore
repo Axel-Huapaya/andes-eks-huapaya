@@ -10,3 +10,5 @@ __pycache__/
 *.log
 docs/evidencias/.ultima.json
 GUIA.md
+
+.helm/

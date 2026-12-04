@@ -1,7 +1,7 @@
 # Variables compartidas por los scripts
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-REGION=us-east-1
+REGION=us-east-2
 CLUSTER=andes-eks-huapaya
 NS=andes-prod
 EV=docs/evidencias
