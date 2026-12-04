@@ -1,0 +1,21 @@
+$ kubectl describe ingress -n andes-prod
+Name:             andes
+Labels:           <none>
+Namespace:        andes-prod
+Address:          k8s-andespro-andes-113577ebdb-299062985.us-east-2.elb.amazonaws.com
+Ingress Class:    alb
+Default backend:  <default>
+Rules:
+  Host        Path  Backends
+  ----        ----  --------
+  *           
+              /api   api:80 (10.0.11.26:8000,10.0.10.72:8000)
+              /      frontend:80 (10.0.11.244:8080,10.0.10.88:8080)
+Annotations:  alb.ingress.kubernetes.io/scheme: internet-facing
+              alb.ingress.kubernetes.io/tags: Proyecto=AP7,Alumno=huapaya-axel
+              alb.ingress.kubernetes.io/target-type: ip
+Events:
+  Type    Reason                  Age   From     Message
+  ----    ------                  ----  ----     -------
+  Normal  SuccessfullyReconciled  20m   ingress  Successfully reconciled
+

@@ -1,0 +1,37 @@
+$ kubectl get all,pvc,configmap,secret -n andes-prod
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/api-5b8887b549-dhw7q        1/1     Running   0          19m
+pod/api-5b8887b549-p2ksh        1/1     Running   0          19m
+pod/db-0                        1/1     Running   0          19m
+pod/frontend-56b68d7477-82fl4   1/1     Running   0          19m
+pod/frontend-56b68d7477-xfmcl   1/1     Running   0          19m
+
+NAME               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE
+service/api        ClusterIP   172.20.142.186   <none>        80/TCP     20m
+service/db         ClusterIP   None             <none>        5432/TCP   19m
+service/frontend   ClusterIP   172.20.236.79    <none>        80/TCP     19m
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/api        2/2     2            2           19m
+deployment.apps/frontend   2/2     2            2           19m
+
+NAME                                  DESIRED   CURRENT   READY   AGE
+replicaset.apps/api-5b8887b549        2         2         2       19m
+replicaset.apps/frontend-56b68d7477   2         2         2       19m
+
+NAME                  READY   AGE
+statefulset.apps/db   1/1     19m
+
+NAME                                      REFERENCE        TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/api   Deployment/api   cpu: 4%/60%   2         6         2          19m
+
+NAME                              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-db-0   Bound    pvc-3d5b8846-9155-4369-8b35-d7bed5fa49b9   5Gi        RWO            gp3            <unset>                 19m
+
+NAME                         DATA   AGE
+configmap/api-config         3      20m
+configmap/kube-root-ca.crt   1      20m
+
+NAME               TYPE     DATA   AGE
+secret/db-secret   Opaque   2      20m
+

@@ -1,0 +1,26 @@
+$ aws ecr describe-images --region us-east-2 --repository-name andes-api --query imageDetails[].{tags:imageTags,scan:imageScanStatus.status} --output table
+----------------
+|DescribeImages|
++--------------+
+|     scan     |
++--------------+
+|  None        |
++--------------+
+||    tags    ||
+|+------------+|
+||  v1.0.0    ||
+|+------------+|
+
+$ aws ecr describe-images --region us-east-2 --repository-name andes-frontend --query imageDetails[].{tags:imageTags,scan:imageScanStatus.status} --output table
+----------------
+|DescribeImages|
++--------------+
+|     scan     |
++--------------+
+|  None        |
++--------------+
+||    tags    ||
+|+------------+|
+||  v1.0.0    ||
+|+------------+|
+

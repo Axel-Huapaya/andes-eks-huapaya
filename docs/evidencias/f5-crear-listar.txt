@@ -1,0 +1,12 @@
+$ curl -s -X POST http://k8s-andespro-andes-113577ebdb-299062985.us-east-2.elb.amazonaws.com/api/products -H Content-Type: application/json -d {"name":"Chullo de alpaca","price":45.5}
+{"id":1,"name":"Chullo de alpaca","price":45.5}
+$ curl -s http://k8s-andespro-andes-113577ebdb-299062985.us-east-2.elb.amazonaws.com/api/products
+{"version":"v1.0.0","items":[{"id":1,"name":"Chullo de alpaca","price":45.5}]}
+$ kubectl -n andes-prod exec db-0 -- psql -U andes -d andes -c SELECT * FROM products;
+Defaulted container "postgres" out of: postgres, opentelemetry-auto-instrumentation-java (init), opentelemetry-auto-instrumentation-nodejs (init), opentelemetry-auto-instrumentation-python (init), opentelemetry-auto-instrumentation-dotnet (init)
+ id |       name       | price 
+----+------------------+-------
+  1 | Chullo de alpaca | 45.50
+(1 row)
+
+

@@ -19,3 +19,6 @@ publicar() { # publicar <api|frontend> <tag>
   docker build --platform linux/amd64 --provenance=false --build-arg APP_VERSION="$2" -t "$img" "apps/$1"
   docker push "$img"
 }
+
+export HELM_REPOSITORY_CONFIG="$PWD/.helm/repositories.yaml"
+export HELM_REPOSITORY_CACHE="$PWD/.helm/cache"

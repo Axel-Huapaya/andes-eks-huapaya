@@ -1,0 +1,21 @@
+$ kubectl get pods -n kube-system
+NAME                                            READY   STATUS    RESTARTS   AGE
+aws-load-balancer-controller-595cf4677f-49gbj   1/1     Running   0          21m
+aws-load-balancer-controller-595cf4677f-hg8w7   1/1     Running   0          21m
+aws-node-s86xv                                  2/2     Running   0          22m
+aws-node-zmmj9                                  2/2     Running   0          22m
+coredns-597d4df5db-rqj74                        1/1     Running   0          26m
+coredns-597d4df5db-vr2kd                        1/1     Running   0          26m
+ebs-csi-controller-574d74c658-4nvlh             6/6     Running   0          22m
+ebs-csi-controller-574d74c658-x8c42             6/6     Running   0          22m
+ebs-csi-node-7kg6m                              3/3     Running   0          22m
+ebs-csi-node-974kw                              3/3     Running   0          22m
+kube-proxy-22dmp                                1/1     Running   0          23m
+kube-proxy-t9z6g                                1/1     Running   0          23m
+metrics-server-7c499d97b7-c9dhn                 1/1     Running   0          22m
+
+$ kubectl top nodes
+NAME                                        CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+ip-10-0-10-66.us-east-2.compute.internal    82m          4%       1533Mi          48%         
+ip-10-0-11-199.us-east-2.compute.internal   89m          4%       1551Mi          49%         
+

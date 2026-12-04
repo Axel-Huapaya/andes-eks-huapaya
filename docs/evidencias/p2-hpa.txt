@@ -1,0 +1,63 @@
+## A: sin requests.cpu, pero con limits.cpu
+$ kubectl -n andes-prod get pods -l app=api -o jsonpath={.items[0].spec.containers[0].resources}{"\n"}
+{"limits":{"cpu":"500m","memory":"256Mi"},"requests":{"cpu":"500m","memory":"128Mi"}}
+
+$ kubectl -n andes-prod get hpa api
+NAME   REFERENCE        TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: 0%/60%   2         6         2          56m
+
+## B: sin requests.cpu ni limits.cpu
+$ kubectl -n andes-prod get pods -l app=api -o jsonpath={.items[0].spec.containers[0].resources}{"\n"}
+{"limits":{"memory":"256Mi"},"requests":{"memory":"128Mi"}}
+
+$ kubectl -n andes-prod get hpa api
+NAME   REFERENCE        TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+api    Deployment/api   cpu: <unknown>/60%   2         6         2          58m
+
+$ kubectl -n andes-prod describe hpa api
+Name:                                                  api
+Namespace:                                             andes-prod
+Labels:                                                <none>
+Annotations:                                           <none>
+CreationTimestamp:                                     Thu, 03 Dec 2026 21:56:41 -0500
+Reference:                                             Deployment/api
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  <unknown> / 60%
+Min replicas:                                          2
+Max replicas:                                          6
+Behavior:
+  Scale Up:
+    Stabilization Window: 0 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods     Value: 4    Period: 15 seconds
+      - Type: Percent  Value: 100  Period: 15 seconds
+  Scale Down:
+    Stabilization Window: 120 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Percent  Value: 100  Period: 15 seconds
+Deployment pods:       2 current / 2 desired
+Conditions:
+  Type            Status  Reason                   Message
+  ----            ------  ------                   -------
+  AbleToScale     True    SucceededGetScale        the HPA controller was able to get the target's current scale
+  ScalingActive   False   FailedGetResourceMetric  the HPA was unable to compute the replica count: failed to get cpu utilization: missing request for cpu in container api of Pod api-67f8cf4556-2k6dc
+  ScalingLimited  False   DesiredWithinRange       the desired count is within the acceptable range
+Events:
+  Type     Reason                        Age                  From                       Message
+  ----     ------                        ----                 ----                       -------
+  Warning  FailedGetResourceMetric       58m                  horizontal-pod-autoscaler  failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+  Warning  FailedComputeMetricsReplicas  58m                  horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+  Normal   SuccessfulRescale             20m                  horizontal-pod-autoscaler  New size: 4; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             20m                  horizontal-pod-autoscaler  New size: 6; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             14m                  horizontal-pod-autoscaler  New size: 3; reason: All metrics below target
+  Normal   SuccessfulRescale             14m                  horizontal-pod-autoscaler  New size: 2; reason: All metrics below target
+  Warning  FailedGetResourceMetric       87s (x5 over 58m)    horizontal-pod-autoscaler  failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Warning  FailedComputeMetricsReplicas  87s (x5 over 58m)    horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Warning  FailedGetResourceMetric       27s (x6 over 117s)   horizontal-pod-autoscaler  failed to get cpu utilization: missing request for cpu in container api of Pod api-67f8cf4556-hnxc7
+  Warning  FailedComputeMetricsReplicas  27s (x6 over 117s)   horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: missing request for cpu in container api of Pod api-67f8cf4556-hnxc7
+  Warning  FailedGetResourceMetric       12s (x3 over 2m27s)  horizontal-pod-autoscaler  failed to get cpu utilization: missing request for cpu in container api of Pod api-67f8cf4556-2k6dc
+  Warning  FailedComputeMetricsReplicas  12s (x3 over 2m27s)  horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: missing request for cpu in container api of Pod api-67f8cf4556-2k6dc
+
+## Restaurando

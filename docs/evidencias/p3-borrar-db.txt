@@ -1,0 +1,22 @@
+$ curl -s http://k8s-andespro-andes-113577ebdb-299062985.us-east-2.elb.amazonaws.com/api/products
+{"version":"v1.1.0","items":[{"id":1,"name":"Chullo de alpaca","price":45.5}]}
+$ kubectl -n andes-prod delete pod db-0
+pod "db-0" deleted from andes-prod namespace
+
+$ kubectl -n andes-prod rollout status statefulset/db --timeout=300s
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+
+$ kubectl -n andes-prod get pod db-0
+NAME   READY   STATUS    RESTARTS   AGE
+db-0   1/1     Running   0          10s
+
+$ kubectl -n andes-prod get pvc,pv
+NAME                              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-db-0   Bound    pvc-3d5b8846-9155-4369-8b35-d7bed5fa49b9   5Gi        RWO            gp3            <unset>                 60m
+
+NAME                                                        CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                  STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE
+persistentvolume/pvc-3d5b8846-9155-4369-8b35-d7bed5fa49b9   5Gi        RWO            Delete           Bound    andes-prod/data-db-0   gp3            <unset>                          59m
+
+$ curl -s http://k8s-andespro-andes-113577ebdb-299062985.us-east-2.elb.amazonaws.com/api/products
+{"version":"v1.1.0","items":[{"id":1,"name":"Chullo de alpaca","price":45.5}]}

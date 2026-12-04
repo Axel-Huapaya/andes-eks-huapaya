@@ -1,0 +1,14 @@
+$ kubectl -n andes-prod rollout undo deployment/api
+deployment.apps/api rolled back
+
+$ kubectl -n andes-prod rollout status deployment/api --timeout=400s
+deployment "api" successfully rolled out
+
+$ kubectl -n andes-prod rollout history deployment/api
+deployment.apps/api 
+REVISION  CHANGE-CAUSE
+1         <none>
+3         v1.2.0 rota
+4         v1.1.0
+
+
